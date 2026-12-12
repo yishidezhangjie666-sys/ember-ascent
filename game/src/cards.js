@@ -1,0 +1,53 @@
+// Effects are data so previews, upgrades and combat use the same values.
+const library=[]
+function define(name,type,cost,art,effect,upgrade,rarity='Common'){
+  library.push({name,type,cost,art,...effect,upgrade,rarity})
+}
+const A='Attack',S='Skill',P='Power',U='Uncommon',R='Rare'
+define('Coal Edge',A,1,'blade',{hit:7},{hit:11})
+define('Kiln Guard',S,1,'shield',{guard:6},{guard:9})
+define('Flare Cut',A,1,'fire',{hit:5,burn:4},{burn:7})
+define('Iron Veil',S,1,'shield',{guard:7,draw:1},{guard:10},U)
+define('Ash Bloom',A,2,'burst',{hit:12,detonate:true},{hit:18},R)
+define('Furnace Heart',P,1,'heart',{strength:2},{strength:3},R)
+define('Razor Rain',A,1,'rain',{hit:3,hits:3},{hits:4},U)
+define('Rampart Rush',A,1,'shield',{bash:true,hit:3},{hit:7},U)
+define('Wick Flash',S,0,'fire',{energy:2,exhaust:true},{draw:1},U)
+define('Read Smoke',S,0,'eye',{draw:3,toss:1},{draw:4})
+define('Soot Shroud',S,1,'eye',{guard:5,weak:2},{guard:9})
+define('Crack Shell',A,1,'blade',{hit:6,vuln:2},{hit:10})
+define('Sunfall',A,2,'burst',{hit:10,all:true,burn:3},{burn:6},R)
+define('Bright Forge',P,2,'shield',{armor:5},{cost:1},R)
+define('Twin Cinders',A,1,'rain',{hit:3,hits:2,burn:3},{hits:3})
+define('Brass Shell',S,2,'shield',{guard:16},{guard:22})
+define('Scorch Mark',S,1,'fire',{burn:8},{burn:12})
+define('Coal Spiral',A,0,'blade',{hit:4},{hit:6})
+define('Star Anvil',A,2,'blade',{hit:17,guard:5},{hit:23},U)
+define('Pyre Song',P,1,'fire',{kindle:3},{kindle:5},U)
+define('Glass Wind',A,1,'rain',{hit:6,all:true,draw:1},{hit:9})
+define('Hearth Gift',S,1,'heart',{heal:6,guard:6,exhaust:true},{heal:10},R)
+define('Last Beacon',A,2,'burst',{hit:7,hits:3,exhaust:true},{hits:4},R)
+define('Mirror Coal',S,0,'eye',{guard:4,exhaust:true,draw:1},{guard:8})
+export const card=id=>({...library[id],id})
+export const pool=library.slice(2).map((_,i)=>i+2)
+export const starter=()=>[0,0,0,0,1,1,1,1,2,6].map(card)
+export const improve=c=>({...c,...c.upgrade,plus:true,name:c.name+'+'})
+export function describe(c){
+  const lines=[]
+  if(c.guard) lines.push('Gain '+c.guard+' Block')
+  if(c.hit) lines.push('Deal '+c.hit+(c.bash?' + Block':'')+' damage'+(c.hits?' × '+c.hits:'')+(c.all?' to all':''))
+  if(c.burn) lines.push('Apply '+c.burn+' Burn'+(c.all?' to all':''))
+  if(c.detonate) lines.push('Consume Burn for 3× its damage')
+  if(c.energy) lines.push('Gain '+c.energy+' energy')
+  if(c.strength) lines.push('Gain '+c.strength+' Strength')
+  if(c.armor) lines.push('Gain '+c.armor+' Block each turn')
+  if(c.kindle) lines.push('All foes gain '+c.kindle+' Burn each turn')
+  if(c.draw) lines.push('Draw '+c.draw)
+  if(c.toss) lines.push('Discard 1')
+  if(c.heal) lines.push('Heal '+c.heal+' HP')
+  if(c.weak) lines.push('Apply '+c.weak+' Weak')
+  if(c.vuln) lines.push('Apply '+c.vuln+' Exposed')
+  if(c.exhaust) lines.push('Exhaust')
+  return lines.join('. ')+'.'
+}
+export const targeted=c=>!c.all && !!(c.hit||c.burn||c.weak)
